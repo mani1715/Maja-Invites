@@ -251,6 +251,29 @@ export function createDemoAdapter(originalAdapter) {
       });
     }
 
+    if (path === '/admin/profiles/paginated' || path === '/studio/my-weddings') {
+      const all = getProfiles();
+      const statusFilter = config.params?.status || queryParams.get('status');
+      let filtered = all;
+      if (statusFilter && statusFilter !== 'all') {
+        filtered = all.filter((p) => {
+          const s = (p.status || '').toLowerCase();
+          return s === statusFilter.toLowerCase();
+        });
+      }
+      const page = parseInt(config.params?.page || queryParams.get('page') || '1', 10);
+      const pageSize = parseInt(config.params?.page_size || queryParams.get('page_size') || '12', 10);
+      const start = (page - 1) * pageSize;
+      const items = filtered.slice(start, start + pageSize);
+      return mockResponse(config, 200, {
+        items,
+        total: filtered.length,
+        page,
+        page_size: pageSize,
+        total_pages: Math.max(1, Math.ceil(filtered.length / pageSize)),
+      });
+    }
+
     if (path === '/admin/weddings' || path === '/admin/profiles') {
       return mockResponse(config, 200, getProfiles());
     }

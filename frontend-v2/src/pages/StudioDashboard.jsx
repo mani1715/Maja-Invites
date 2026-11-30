@@ -103,7 +103,7 @@ export default function StudioDashboard() {
     ]).then(([activeRes, insightsRes]) => {
       if (cancelled) return;
       setKpis({
-        activeInvitations: activeRes.data.total,
+        activeInvitations: activeRes.data?.total ?? (Array.isArray(activeRes.data?.items) ? activeRes.data.items.length : (Array.isArray(activeRes.data) ? activeRes.data.length : 0)),
         qrScans: insightsRes.data?.qr?.total_scans ?? 0,
         galleryPhotos: insightsRes.data?.face?.total_photos ?? 0,
       });
@@ -111,6 +111,7 @@ export default function StudioDashboard() {
     return () => { cancelled = true; };
   }, []);
 
+  const items = Array.isArray(list?.items) ? list.items : (Array.isArray(list) ? list : []);
   const shellCols = isMobile ? 'minmax(0,1fr)' : (vw < 1200 ? '76px minmax(0,1fr)' : '240px minmax(0,1fr)');
   const mainPadding = vw < 400 ? '24px 16px' : (isMobile ? '28px 22px' : (vw < 1200 ? '32px 30px' : '40px 48px'));
   const kpiCols = vw < 560 ? 'minmax(0,1fr)' : 'repeat(auto-fit,minmax(180px,1fr))';
@@ -182,14 +183,14 @@ export default function StudioDashboard() {
             <ErrorCard message={listError} onRetry={loadList} />
           )}
 
-          {!listLoading && !listError && list && list.items.length === 0 && (
+          {!listLoading && !listError && list && items.length === 0 && (
             <EmptyCard status={status} />
           )}
 
-          {!listLoading && !listError && list && list.items.length > 0 && (
+          {!listLoading && !listError && list && items.length > 0 && (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: cardCols, gap: 20 }}>
-                {list.items.map((w) => {
+                {items.map((w) => {
                   const st = statusOf(w);
                   const pill = STATUS_PILL[st === 'Published' ? 'PUBLISHED' : 'DRAFT'];
                   const names = [w.bride_name, w.groom_name].filter(Boolean).join(' & ') || 'Untitled wedding';
